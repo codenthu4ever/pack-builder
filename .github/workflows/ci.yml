@@ -1,0 +1,71 @@
+name: CI
+
+# Every push (any branch or tag): install, build, test.
+# A pushed tag like v0.1.0 also creates a GitHub Release with
+# pack-builder.html attached as the download.
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Test and build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      # Build first, so the tests can also check the built file.
+      # The build itself fails if the file links any external resource.
+      - name: Build
+        run: npm run build
+
+      - name: Test
+        run: npm test
+
+      - name: Keep the built file
+        uses: actions/upload-artifact@v7
+        with:
+          name: pack-builder
+          path: dist/pack-builder.html
+          if-no-files-found: error
+
+  release:
+    name: Create release
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check the tag matches package.json
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match package.json version $version"
+            exit 1
+          fi
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: pack-builder
+          path: release
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v3
+        with:
+          files: release/pack-builder.html
+          generate_release_notes: true
+          fail_on_unmatched_files: true

@@ -7,8 +7,9 @@ import { ResultsPanel } from './components/ResultsPanel';
 import { WeakCellPanel } from './components/WeakCellPanel';
 import { TargetMode } from './components/TargetMode';
 import { ComparePanel } from './components/ComparePanel';
+import { FormulasPanel } from './components/FormulasPanel';
 import { loadState, saveState } from './storage';
-import { computeInputs, toWeak, type AppState, type PackInputs, type TargetState, type WeakState } from './state';
+import { computeInputs, defaultState, toWeak, type AppState, type PackInputs, type TargetState, type WeakState } from './state';
 
 function errorMap(errors: ValidationError[]): Partial<Record<string, string>> {
   const m: Partial<Record<string, string>> = {};
@@ -132,10 +133,22 @@ export default function App() {
           }
           onClear={() => setState((s) => ({ ...s, savedA: null }))}
         />
+        <FormulasPanel />
       </div>
 
       <footer className="app-footer">
-        <span>Pack Builder version {__APP_VERSION__}</span>
+        <span>
+          Pack Builder version {__APP_VERSION__}
+          <button
+            type="button"
+            className="link-button"
+            onClick={() => {
+              if (window.confirm('Start over? This clears your pack and saved pack A.')) setState(defaultState());
+            }}
+          >
+            Start over
+          </button>
+        </span>
         <span>
           Works offline.{' '}
           {storageOk

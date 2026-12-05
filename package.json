@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "tsc -b && vite build && node scripts/check-offline.mjs",
     "test": "vitest run",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "check": "npm run build && npm test"
   },
   "dependencies": {
     "react": "^19.3.1",
@@ -22,5 +23,6 @@
     "vite": "^8.4.1",
     "vite-plugin-singlefile": "^2.3.4",
     "vitest": "^5.1.2"
-  }
+  },
+  "description": "Educational battery pack builder: cells in series and parallel, key pack figures. Single offline HTML file."
 }

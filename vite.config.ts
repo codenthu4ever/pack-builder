@@ -36,6 +36,7 @@ export default defineConfig({
     emptyOutDir: true,
     assetsInlineLimit: 100_000_000,
     cssCodeSplit: false,
+    modulePreload: { polyfill: false },
   },
   test: {
     include: ['src/**/*.test.ts', 'tests/**/*.test.ts'],
