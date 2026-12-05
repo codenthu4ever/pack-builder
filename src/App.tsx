@@ -5,8 +5,10 @@ import { ConfigInputs } from './components/ConfigInputs';
 import { PackPicture } from './components/PackPicture';
 import { ResultsPanel } from './components/ResultsPanel';
 import { WeakCellPanel } from './components/WeakCellPanel';
+import { TargetMode } from './components/TargetMode';
+import { ComparePanel } from './components/ComparePanel';
 import { loadState, saveState } from './storage';
-import { computeInputs, toWeak, type AppState, type PackInputs, type WeakState } from './state';
+import { computeInputs, toWeak, type AppState, type PackInputs, type TargetState, type WeakState } from './state';
 
 function errorMap(errors: ValidationError[]): Partial<Record<string, string>> {
   const m: Partial<Record<string, string>> = {};
@@ -40,6 +42,16 @@ export default function App() {
       ? { group: weakEff.group ?? 1, row: weakEff.row ?? 1 }
       : null;
 
+  const savedA = state.savedA;
+  const aCalc = useMemo(
+    () => (savedA ? computeInputs(savedA.inputs, savedA.inputs.weak.enabled) : null),
+    [savedA],
+  );
+  const current = weakCalc?.result ?? base.result;
+
+  const setTarget = (patch: Partial<TargetState>) =>
+    setState((s) => ({ ...s, target: { ...s.target, ...patch } }));
+
   const setWeak = (patch: Partial<WeakState>) =>
     setState((s) => ({ ...s, pack: { ...s.pack, weak: { ...s.pack.weak, ...patch } } }));
 
@@ -72,7 +84,7 @@ export default function App() {
         </div>
         <div className="col outputs">
           <ResultsPanel
-            result={weakCalc?.result ?? base.result}
+            result={current}
             errors={base.errors}
             note={weakCalc?.result ? 'Including the weak cell.' : undefined}
           />
@@ -97,6 +109,28 @@ export default function App() {
           withWeak={weakCalc?.result ?? null}
           errors={weakErrors}
           onChange={setWeak}
+        />
+        <TargetMode
+          cell={pack.cell}
+          target={state.target}
+          current={{ series: pack.series, parallel: pack.parallel }}
+          onTargetChange={setTarget}
+          onApply={(series, parallel) => setPack({ series, parallel })}
+        />
+        <ComparePanel
+          a={savedA ? { inputs: savedA.inputs, result: aCalc?.result ?? null } : null}
+          b={{ inputs: pack, result: current }}
+          onSaveA={() =>
+            setState((s) => ({ ...s, savedA: { inputs: structuredClone(s.pack), savedAt: new Date().toISOString() } }))
+          }
+          onSwap={() =>
+            setState((s) =>
+              s.savedA
+                ? { ...s, pack: s.savedA.inputs, savedA: { inputs: s.pack, savedAt: new Date().toISOString() } }
+                : s,
+            )
+          }
+          onClear={() => setState((s) => ({ ...s, savedA: null }))}
         />
       </div>
 

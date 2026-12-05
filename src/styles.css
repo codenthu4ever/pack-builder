@@ -510,3 +510,55 @@ td.worse-weak {
   background: var(--bad-soft);
   color: var(--bad);
 }
+
+/* ---------- Target and compare ---------- */
+
+.lead {
+  margin: 0 0 0.8rem;
+}
+
+.suggestion {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.7rem 0.9rem;
+  margin: 0.25rem 0 0.75rem;
+  border-radius: 8px;
+  background: var(--accent-soft);
+}
+
+.suggestion-value {
+  font-size: 1.45rem;
+  font-weight: 700;
+}
+
+.compare-names {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 0.5rem 1rem;
+  margin: 0 0 0.75rem;
+}
+
+.compare-names dt {
+  font-size: 0.78rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.compare-names dd {
+  margin: 0;
+}
+
+@media (max-width: 520px) {
+  th,
+  td {
+    white-space: normal;
+    padding: 0.35rem 0.35rem;
+    font-size: 0.86rem;
+  }
+  .card {
+    padding: 0.85rem 0.8rem 0.9rem;
+  }
+}
