@@ -24,3 +24,15 @@ if (problems.length) {
 }
 const kb = (statSync(file).size / 1024).toFixed(1);
 console.log(`check-offline: OK, dist/pack-builder.html is self-contained (${kb} KB).`);
+
+// The committed copy for direct download, if there is one.
+const committed = fileURLToPath(new URL('../download/pack-builder.html', import.meta.url));
+if (existsSync(committed)) {
+  const p2 = findExternalResources(readFileSync(committed, 'utf8'));
+  if (p2.length) {
+    console.error('check-offline: download/pack-builder.html is not self-contained:');
+    for (const p of p2) console.error('  - ' + p);
+    process.exit(1);
+  }
+  console.log('check-offline: OK, download/pack-builder.html is self-contained.');
+}

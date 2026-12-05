@@ -19,6 +19,8 @@ installation, no account and no network access.
 3. Find the file in your **Downloads** folder and **double-click** it. It
    opens in your default browser (Edge, Chrome or Firefox).
 
+You can also get the same file from the [`download`](download/pack-builder.html) folder on the `main` branch: open `download/pack-builder.html` on GitHub and click **Download raw file**.
+
 That's it. You can copy the file to a USB stick or another laptop, and it
 still works with no internet connection.
 
@@ -113,7 +115,8 @@ font or other resource.
 ## Making a release
 
 1. Set the version in `package.json` (for example `0.2.0`). The footer shows it.
-2. Commit and push to `main`.
+2. Run `npm run build:download` to refresh `download/pack-builder.html`, then
+   commit and push to `main`.
 3. Tag and push the tag:
 
    ```bash

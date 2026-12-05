@@ -31,4 +31,17 @@ describe('offline check', () => {
     expect(html).toContain('<script');
     expect(html).toContain('<style');
   });
+
+  it('committed download/pack-builder.html is self-contained and matches the app version', () => {
+    const file = new URL('../download/pack-builder.html', import.meta.url);
+    expect(existsSync(file)).toBe(true);
+    const html = readFileSync(file, 'utf8');
+    expect(findExternalResources(html)).toEqual([]);
+    expect(html).toContain('<script');
+    expect(html).toContain('<style');
+    const { version } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+    // The bundler inlines the version as a string literal ("0.1.0", '0.1.0' or `0.1.0`).
+    const escaped = version.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    expect(html).toMatch(new RegExp(`["'\`]${escaped}["'\`]`));
+  });
 });

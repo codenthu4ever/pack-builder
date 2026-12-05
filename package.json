@@ -8,7 +8,8 @@
     "build": "tsc -b && vite build && node scripts/check-offline.mjs",
     "test": "vitest run",
     "preview": "vite preview",
-    "check": "npm run build && npm test"
+    "check": "npm run build && npm test",
+    "build:download": "npm run build && node -e \"require('fs').mkdirSync('download',{recursive:true});require('fs').copyFileSync('dist/pack-builder.html','download/pack-builder.html')\""
   },
   "dependencies": {
     "react": "^19.3.1",

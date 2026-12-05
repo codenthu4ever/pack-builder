@@ -33,6 +33,12 @@ jobs:
       - name: Test
         run: npm test
 
+      - name: Check the committed download is up to date
+        run: |
+          if ! cmp -s dist/pack-builder.html download/pack-builder.html; then
+            echo "::warning file=download/pack-builder.html::download/pack-builder.html differs from a fresh build. Run 'npm run build:download' and commit it."
+          fi
+
       - name: Keep the built file
         uses: actions/upload-artifact@v7
         with:
