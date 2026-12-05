@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import type { ValidationError } from './calc/pack';
 import { CellPicker } from './components/CellPicker';
 import { ConfigInputs } from './components/ConfigInputs';
+import { PackPicture } from './components/PackPicture';
 import { ResultsPanel } from './components/ResultsPanel';
 import { loadState, saveState } from './storage';
 import { computeInputs, type AppState, type PackInputs } from './state';
@@ -28,6 +29,17 @@ export default function App() {
 
   const base = useMemo(() => computeInputs(pack, false), [pack]);
   const errors = errorMap(base.errors);
+
+  // Only highlight a weak cell that fits inside the current pack.
+  const weakPos =
+    base.result &&
+    pack.weak.enabled &&
+    pack.weak.group >= 1 &&
+    pack.weak.group <= base.result.series &&
+    pack.weak.row >= 1 &&
+    pack.weak.row <= base.result.parallel
+      ? { group: pack.weak.group, row: pack.weak.row }
+      : null;
 
   return (
     <div className="app">
@@ -58,6 +70,14 @@ export default function App() {
         </div>
         <div className="col outputs">
           <ResultsPanel result={base.result} errors={base.errors} />
+          {base.result && (
+            <PackPicture
+              series={base.result.series}
+              parallel={base.result.parallel}
+              weak={weakPos}
+              onPickCell={(group, row) => setPack({ weak: { ...pack.weak, enabled: true, group, row } })}
+            />
+          )}
         </div>
       </main>
 

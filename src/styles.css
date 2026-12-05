@@ -13,6 +13,10 @@
   --bad: #b91c1c;
   --bad-soft: #fdecec;
   --weak: #dc2626;
+  --pic-cell: #7aa2f7;
+  --pic-cell-edge: #4a74d4;
+  --pic-group: rgba(37, 99, 235, 0.07);
+  --pic-weak-group: rgba(220, 38, 38, 0.14);
   --radius: 10px;
   --shadow: 0 1px 2px rgba(16, 24, 40, 0.06), 0 1px 3px rgba(16, 24, 40, 0.08);
   color-scheme: light dark;
@@ -34,6 +38,10 @@
     --bad: #f87171;
     --bad-soft: #3a1717;
     --weak: #f87171;
+    --pic-cell: #4f74c8;
+    --pic-cell-edge: #6b8fe0;
+    --pic-group: rgba(91, 140, 255, 0.1);
+    --pic-weak-group: rgba(248, 113, 113, 0.2);
     --shadow: none;
   }
 }
@@ -434,4 +442,43 @@ td.better {
 td.worse-weak {
   color: var(--bad);
   font-weight: 650;
+}
+
+/* ---------- Pack picture ---------- */
+
+.picture-wrap {
+  width: 100%;
+  min-height: 60px;
+}
+
+.picture-wrap canvas {
+  display: block;
+}
+
+.picture-caption {
+  margin: 0.5rem 0 0;
+}
+
+.legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.swatch {
+  display: inline-block;
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 3px;
+  margin-left: 0.4rem;
+}
+
+.swatch.cell {
+  background: var(--pic-cell);
+}
+
+.swatch.weak {
+  background: var(--weak);
 }
