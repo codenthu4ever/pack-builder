@@ -3,6 +3,8 @@ import { formatNumber, resistanceDecimals, type PackResult, type ValidationError
 interface Props {
   result: PackResult | null;
   errors: ValidationError[];
+  /** Short note shown next to the heading. */
+  note?: string;
 }
 
 export function Stat({ label, value, unit, decimals, big }: {
@@ -22,10 +24,13 @@ export function Stat({ label, value, unit, decimals, big }: {
   );
 }
 
-export function ResultsPanel({ result: r, errors }: Props) {
+export function ResultsPanel({ result: r, errors, note }: Props) {
   return (
     <section className="card results" aria-labelledby="results-h" aria-live="polite">
-      <h2 id="results-h">Pack figures</h2>
+      <div className="card-head">
+        <h2 id="results-h">Pack figures</h2>
+        {note && r && <span className="badge weak-badge">{note}</span>}
+      </div>
       {!r ? (
         <div className="invalid">
           <p>Fix these inputs to see the results:</p>

@@ -428,6 +428,12 @@ th {
   font-weight: 600;
 }
 
+tbody th {
+  color: var(--text);
+  font-size: inherit;
+  font-weight: 500;
+}
+
 td.num,
 th.num {
   text-align: right;
@@ -481,4 +487,26 @@ td.worse-weak {
 
 .swatch.weak {
   background: var(--weak);
+}
+
+/* ---------- Weak cell ---------- */
+
+.explain {
+  margin: 0 0 0.9rem;
+  padding: 0.6rem 0.8rem;
+  border-left: 3px solid var(--weak);
+  background: var(--bad-soft);
+  border-radius: 0 7px 7px 0;
+}
+
+.badge {
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+}
+
+.weak-badge {
+  background: var(--bad-soft);
+  color: var(--bad);
 }

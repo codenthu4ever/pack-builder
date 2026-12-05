@@ -74,6 +74,13 @@ function draw(
         }
       }
     }
+    if (weakCol >= 0) {
+      // Outline the weak cell's whole group so it stands out even when cells are small.
+      ctx.strokeStyle = c.weak;
+      ctx.lineWidth = 1.5;
+      roundRect(ctx, x0 + weakCol * pitch - gap / 2 - 1, y0 - gap / 2 - 1, pitch + 2, colH + gap + 2, radius + 2);
+      ctx.stroke();
+    }
     drawEnds(ctx, l, x0, x0 + series * pitch - gap, y0 + colH + 12, c);
     return;
   }

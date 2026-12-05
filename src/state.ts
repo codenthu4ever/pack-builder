@@ -73,13 +73,24 @@ export function toConfig(p: PackInputs): PackConfig {
   };
 }
 
+/** Clamp a 1-based position into 1..n, when n is a valid count. */
+function clampPos(pos: number, n: number): number {
+  if (!Number.isInteger(n) || n < 1 || !Number.isFinite(pos)) return pos;
+  return Math.min(n, Math.max(1, Math.round(pos)));
+}
+
+/**
+ * The weak cell to use in calculations, or null when switched off. Its
+ * position is kept inside the pack, so making the pack smaller moves the
+ * weak cell to the last group or row instead of showing an error.
+ */
 export function toWeak(p: PackInputs): WeakCell | null {
   if (!p.weak.enabled) return null;
   return {
     capacityPct: p.weak.capacityPct,
     resistancePct: p.weak.resistancePct,
-    group: p.weak.group,
-    row: p.weak.row,
+    group: clampPos(p.weak.group, p.series),
+    row: clampPos(p.weak.row, p.parallel),
   };
 }
 

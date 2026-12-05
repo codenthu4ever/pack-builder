@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { loadState, saveState, STORAGE_KEY } from './storage';
-import { defaultState } from './state';
+import { defaultState, toWeak } from './state';
 
 function memoryStorage() {
   const m = new Map<string, string>();
@@ -63,5 +63,18 @@ describe('storage', () => {
     state.pack.cell.capacityAh = Number.NaN;
     saveState(state, s);
     expect(Number.isNaN(loadState(s).pack.cell.capacityAh)).toBe(true);
+  });
+});
+
+describe('toWeak', () => {
+  it('is null when switched off', () => {
+    expect(toWeak(defaultState().pack)).toBeNull();
+  });
+  it('keeps the weak cell inside a smaller pack', () => {
+    const p = defaultState().pack;
+    p.weak = { enabled: true, capacityPct: 80, resistancePct: 150, group: 90, row: 2 };
+    p.series = 10;
+    p.parallel = 1;
+    expect(toWeak(p)).toMatchObject({ group: 10, row: 1 });
   });
 });

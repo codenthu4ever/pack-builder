@@ -4,8 +4,9 @@ import { CellPicker } from './components/CellPicker';
 import { ConfigInputs } from './components/ConfigInputs';
 import { PackPicture } from './components/PackPicture';
 import { ResultsPanel } from './components/ResultsPanel';
+import { WeakCellPanel } from './components/WeakCellPanel';
 import { loadState, saveState } from './storage';
-import { computeInputs, type AppState, type PackInputs } from './state';
+import { computeInputs, toWeak, type AppState, type PackInputs, type WeakState } from './state';
 
 function errorMap(errors: ValidationError[]): Partial<Record<string, string>> {
   const m: Partial<Record<string, string>> = {};
@@ -30,16 +31,17 @@ export default function App() {
   const base = useMemo(() => computeInputs(pack, false), [pack]);
   const errors = errorMap(base.errors);
 
-  // Only highlight a weak cell that fits inside the current pack.
+  // The weak cell, kept inside the pack. Only shown when its inputs are valid.
+  const weakCalc = useMemo(() => (pack.weak.enabled ? computeInputs(pack, true) : null), [pack]);
+  const weakErrors = weakCalc && base.result ? weakCalc.errors : [];
+  const weakEff = toWeak(pack);
   const weakPos =
-    base.result &&
-    pack.weak.enabled &&
-    pack.weak.group >= 1 &&
-    pack.weak.group <= base.result.series &&
-    pack.weak.row >= 1 &&
-    pack.weak.row <= base.result.parallel
-      ? { group: pack.weak.group, row: pack.weak.row }
+    base.result && weakCalc?.result && weakEff
+      ? { group: weakEff.group ?? 1, row: weakEff.row ?? 1 }
       : null;
+
+  const setWeak = (patch: Partial<WeakState>) =>
+    setState((s) => ({ ...s, pack: { ...s.pack, weak: { ...s.pack.weak, ...patch } } }));
 
   return (
     <div className="app">
@@ -69,17 +71,34 @@ export default function App() {
           />
         </div>
         <div className="col outputs">
-          <ResultsPanel result={base.result} errors={base.errors} />
+          <ResultsPanel
+            result={weakCalc?.result ?? base.result}
+            errors={base.errors}
+            note={weakCalc?.result ? 'Including the weak cell.' : undefined}
+          />
           {base.result && (
             <PackPicture
               series={base.result.series}
               parallel={base.result.parallel}
               weak={weakPos}
-              onPickCell={(group, row) => setPack({ weak: { ...pack.weak, enabled: true, group, row } })}
+              onPickCell={(group, row) => setWeak({ enabled: true, group, row })}
             />
           )}
         </div>
       </main>
+
+      <div className="wide">
+        <WeakCellPanel
+          weak={pack.weak}
+          position={weakPos}
+          series={pack.series}
+          parallel={pack.parallel}
+          normal={base.result}
+          withWeak={weakCalc?.result ?? null}
+          errors={weakErrors}
+          onChange={setWeak}
+        />
+      </div>
 
       <footer className="app-footer">
         <span>Pack Builder version {__APP_VERSION__}</span>
